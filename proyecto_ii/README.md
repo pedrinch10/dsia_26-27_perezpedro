@@ -135,7 +135,7 @@ Resultado de la última ejecución local (1 dic 2026, Windows, Python 3.12.14): 
 Los tests de integración usan el CSV real. El CI (`.github/workflows/ci_proyecto_ii.yml`,
 en la raíz del repositorio) ejecuta todo con cobertura mínima del 60 %.
 
-PENDIENTE: evidencia de CI (enlace a la ejecución en verde de «CI - Proyecto II» en el PR de `proyecto-3`).
+Evidencia de CI: ejecución en verde de «CI - Proyecto II» y «CI - Proyecto I» en el pull request #9 de `proyecto-3`: https://github.com/pedrinch10/dsia_26-27_perezpedro/pull/9/checks
 
 ## Plan del Proyecto II para el III (estado)
 
@@ -205,8 +205,7 @@ docker run -p 8000:8000 tenis-ml
 La imagen entrena el modelo al construirse (así el `.joblib` coincide con la versión de scikit-learn)
 y arranca uvicorn en el puerto de la variable `PORT` (8000 si no existe), como piden plataformas como Render.
 
-PENDIENTE: URL de despliegue (Render) o, si no se despliega, imagen construida y probada en local con los
-comandos de arriba. Hasta entonces, el contenedor y su despliegue no están verificados.
+Despliegue: https://dsia-proyecto3.onrender.com/ (Render, plan gratuito, Docker, `EXPLAIN_CLIENT=mock`). Se duerme por inactividad y la primera carga puede tardar unos 50 s. Comprobado el 1 dic 2026: `/health` responde ok con el modelo cargado y el dashboard carga.
 
 ### Limitaciones (honestas)
 
