@@ -139,3 +139,71 @@ en la raíz del repositorio) ejecuta todo con cobertura mínima del 60 %.
 - Interfaz web o dashboard de monitorización que consuma esa API (obligatorio en el III).
 - Despliegue y monitorización (logs, métricas de uso y de deriva de datos).
 - Mejores modelos y más temporadas de datos.
+
+## Proyecto III: API y dashboard web
+
+Se amplía este mismo repositorio con una API y un dashboard que consume esa API. `predict.py`
+y `hf_client.py` se reutilizan sin cambios.
+
+```text
+Ingesta → validación → features → modelo sklearn → API (FastAPI) → dashboard web → contenedor
+```
+
+### Cómo arrancarlo
+
+Desde `proyecto_ii/`, con el modelo entrenado (`python -m tenis_ml.cli train`):
+
+```bash
+uvicorn tenis_ml.api:app --reload --port 8000
+# Dashboard: http://localhost:8000/      Documentación de la API: http://localhost:8000/docs
+```
+
+Variables: `EXPLAIN_CLIENT=mock|hf` (por defecto `mock`; `hf` necesita `HF_TOKEN`),
+`MODEL_PATH` y `REPORT_PATH` (opcionales). Si falta `HF_TOKEN` con `hf`, la API arranca con el mock
+y lo deja en el log.
+
+### Endpoints
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/` | Dashboard web (llama a los endpoints de abajo desde el navegador) |
+| GET | `/health` | Estado del servicio y si el modelo está cargado (`ok` o `degraded`) |
+| GET | `/metrics` | Métricas de entrenamiento y contadores de uso (peticiones, errores, latencia media) |
+| GET | `/events` | Últimos eventos del servicio (log reciente en memoria) |
+| POST | `/predict` | Probabilidad de que gane el jugador 1 |
+| POST | `/analyze` | Probabilidad + explicación; si la explicación falla devuelve la predicción con un aviso |
+
+Ejemplo:
+
+```bash
+curl -X POST localhost:8000/analyze -H 'content-type: application/json' -d '{
+  "player_1":"A","player_2":"B","rank_1":5,"rank_2":40,"points_1":5000,"points_2":1200,
+  "surface":"Clay","round":"QF","best_of":3}'
+```
+
+Edad y altura son opcionales (el modelo las imputa con la mediana, igual que en el entrenamiento).
+Los datos inválidos (ranking 0, superficie desconocida, `best_of` distinto de 3 o 5) devuelven 422.
+Sin modelo entrenado, `/health` marca `degraded` y `/predict` y `/analyze` responden 503.
+
+### Dashboard
+
+Formulario de partido, resultado con probabilidad y explicación, estado del servicio, uso, métricas
+del modelo y eventos recientes. Se actualiza cada 10 s contra la API real, no son capturas.
+
+### Contenedor y despliegue
+
+```bash
+docker build -t tenis-ml .
+docker run -p 8000:8000 tenis-ml
+```
+
+La imagen entrena el modelo al construirse (así el `.joblib` coincide con la versión de scikit-learn).
+**URL de despliegue: pendiente.** El empaquetado está listo; el contenedor y su despliegue no están
+verificados en este repositorio hasta que se ejecuten.
+
+### Limitaciones (honestas)
+
+- El modelo sigue siendo el del Proyecto II: 63,7 % frente a 63,2 % del ranking. No mejora de forma
+  demostrable la línea base.
+- La explicación real de Hugging Face sigue sin obtenerse (402 sin créditos); la API usa el mock.
+- La monitorización es básica: contadores y eventos en memoria, que se pierden al reiniciar.

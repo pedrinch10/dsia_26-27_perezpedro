@@ -46,3 +46,33 @@ uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client mock --
 # Hugging Face real (requiere HF_TOKEN en .env y créditos en la cuenta):
 uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client hf --output reports/predicciones.csv
 ```
+
+## Proyecto III: API y dashboard
+
+- **Herramienta:** un asistente de IA (Instinct), a petición mía, preparó en un entorno aparte los ficheros
+  de esta ampliación. Yo no los escribí.
+- **Qué generó:** `tenis_ml/api.py` (API FastAPI), `tenis_ml/static/dashboard.html` (dashboard),
+  `tests/test_api.py` (15 tests), `Dockerfile`, `.dockerignore`, las líneas nuevas de `requirements.txt`
+  y `.env.example`, y la sección «Proyecto III» del README.
+- **Qué decidí yo:** [TÚ: confirma o corrige: continuar el mismo dominio y modelo del Proyecto II; API +
+  dashboard como línea «Producto»; mantener el mock de Hugging Face por falta de créditos.]
+- **Cómo lo verifiqué (en mi equipo, Windows, Python 3.12.14, 1 dic 2026):**
+  - Añadí `fastapi`, `uvicorn` y `httpx` al `pyproject.toml` de la raíz (`uv add`), porque solo estaban en
+    `requirements.txt` y `uv run` no podía importar la API.
+  - `uv run --project .. python -m tenis_ml.cli train` → accuracy 0,637, F1 0,641, línea base 0,632
+    (las mismas métricas que en el Proyecto II).
+  - `uv run --project .. pytest -q --cov=tenis_ml --cov-fail-under=60` → **61 passed**, cobertura total
+    **97,36 %** (`api.py` 95 %).
+  - `uv run --project .. uvicorn tenis_ml.api:app --port 8000`:
+    - `GET /health` → `{"status":"ok","model_loaded":true,"detail":null,"explanation_client":"MockExplanationClient"}`
+    - `POST /predict` (rank 5 vs 40, Clay, QF, best of 3) → `prob_player_1_wins` 0,7447 y `prob_player_2_wins` 0,2553.
+  - Dashboard en `http://localhost:8000/` → [TÚ: qué viste al lanzar una predicción, o «no comprobado»]
+  - CI de GitHub en el pull request → [TÚ: resultado]
+  - `docker build` / `docker run` → [TÚ: resultado, o «no probado»]
+  - Despliegue → [TÚ: plataforma y URL, o «pendiente»]
+- **Qué acepté / qué corregí / qué entiendo:** [TÚ: lo que cambies y lo que sepas explicar]
+- **Prueba hecha por el asistente (Instinct), no por mí:** en su entorno, 61 tests en verde y 97 % de
+  cobertura; no probó Docker ni despliegue.
+- **Revisado con Claude (Anthropic):** Claude revisó README, este texto y el Dockerfile, detectó que faltaban
+  `fastapi`, `uvicorn` y `httpx` en `pyproject.toml` y me indicó los comandos de verificación. No escribió ni
+  modificó el código de la API, el dashboard ni los tests. Los resultados de arriba son de mi equipo.
