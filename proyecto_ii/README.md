@@ -123,22 +123,26 @@ Configuración: copia `.env.example` a `.env` y rellena `HF_TOKEN`. `.env` está
 
 ## Tests
 
+Desde `proyecto_ii/` (no desde la raíz del repositorio):
+
 ```bash
-pytest -q --cov=tenis_ml --cov-report=term-missing --cov-fail-under=60
-pytest -q -m "not integration"   # solo unitarios
+uv run --project .. pytest -q --cov=tenis_ml --cov-report=term-missing --cov-fail-under=60
+uv run --project .. pytest -q -m "not integration"   # solo unitarios
 ```
 
-Resultado de la última ejecución local: 46 tests en verde y 98,7 % de cobertura.
+Resultado de la última ejecución local (1 dic 2026, Windows, Python 3.12.14): 61 tests en verde
+(46 del Proyecto II + 15 de la API) y 97,4 % de cobertura.
 Los tests de integración usan el CSV real. El CI (`.github/workflows/ci_proyecto_ii.yml`,
 en la raíz del repositorio) ejecuta todo con cobertura mínima del 60 %.
 
-## Qué se ampliará en el Proyecto III
+PENDIENTE: evidencia de CI (enlace a la ejecución en verde de «CI - Proyecto II» en el PR de `proyecto-3`).
 
-- API (p. ej. FastAPI) con endpoint de predicción y de explicación (`/analyze` o equivalente),
-  reutilizando `predict.py` y `hf_client.py` sin tocarlos.
-- Interfaz web o dashboard de monitorización que consuma esa API (obligatorio en el III).
-- Despliegue y monitorización (logs, métricas de uso y de deriva de datos).
-- Mejores modelos y más temporadas de datos.
+## Plan del Proyecto II para el III (estado)
+
+- Hecho en el Proyecto III: API FastAPI con predicción y explicación (`/predict`, `/analyze`) reutilizando
+  `predict.py` y `hf_client.py` sin tocarlos; dashboard web que consume la API; contenedor (`Dockerfile`);
+  monitorización básica (logs, contadores de uso y eventos en memoria).
+- No hecho: mejores modelos, más temporadas de datos y métricas de deriva de datos.
 
 ## Proyecto III: API y dashboard web
 
@@ -151,10 +155,11 @@ Ingesta → validación → features → modelo sklearn → API (FastAPI) → da
 
 ### Cómo arrancarlo
 
-Desde `proyecto_ii/`, con el modelo entrenado (`python -m tenis_ml.cli train`):
+Desde `proyecto_ii/`, primero se entrena el modelo y después se arranca la API:
 
 ```bash
-uvicorn tenis_ml.api:app --reload --port 8000
+uv run --project .. python -m tenis_ml.cli train          # genera models/tenis_model.joblib
+uv run --project .. uvicorn tenis_ml.api:app --port 8000  # API + dashboard
 # Dashboard: http://localhost:8000/      Documentación de la API: http://localhost:8000/docs
 ```
 
@@ -197,9 +202,11 @@ docker build -t tenis-ml .
 docker run -p 8000:8000 tenis-ml
 ```
 
-La imagen entrena el modelo al construirse (así el `.joblib` coincide con la versión de scikit-learn).
-**URL de despliegue: pendiente.** El empaquetado está listo; el contenedor y su despliegue no están
-verificados en este repositorio hasta que se ejecuten.
+La imagen entrena el modelo al construirse (así el `.joblib` coincide con la versión de scikit-learn)
+y arranca uvicorn en el puerto de la variable `PORT` (8000 si no existe), como piden plataformas como Render.
+
+PENDIENTE: URL de despliegue (Render) o, si no se despliega, imagen construida y probada en local con los
+comandos de arriba. Hasta entonces, el contenedor y su despliegue no están verificados.
 
 ### Limitaciones (honestas)
 
@@ -207,3 +214,9 @@ verificados en este repositorio hasta que se ejecuten.
   demostrable la línea base.
 - La explicación real de Hugging Face sigue sin obtenerse (402 sin créditos); la API usa el mock.
 - La monitorización es básica: contadores y eventos en memoria, que se pierden al reiniciar.
+
+### Uso de IA
+
+`tenis_ml/api.py`, `tenis_ml/static/dashboard.html`, `tests/test_api.py`, `Dockerfile`, `.dockerignore` y esta
+sección del README los generó un asistente de IA; Claude ayudó con el `Dockerfile` (`$PORT`), las dependencias
+que faltaban en `pyproject.toml`, los retoques de este README y la revisión. Detalle en [`AI_USAGE.md`](AI_USAGE.md).

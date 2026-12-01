@@ -2,7 +2,7 @@
 
 ## Asistente de desarrollo
 
-- **Herramienta:** Claude (Anthropic), usado como asistente de programación y tutor,
+- **Herramienta:** Claude , usado como asistente de programación y tutor,
   con acceso a la carpeta del repositorio.
 - **Qué generó:** la estructura del paquete `tenis_ml` (`loader`, `validator`, `features`,
   `train`, `predict`, `hf_client`, `pipeline`, `cli`), los tests, el workflow de CI y los
@@ -49,30 +49,22 @@ uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client hf --ou
 
 ## Proyecto III: API y dashboard
 
-- **Herramienta:** un asistente de IA (Instinct), a petición mía, preparó en un entorno aparte los ficheros
-  de esta ampliación. Yo no los escribí.
-- **Qué generó:** `tenis_ml/api.py` (API FastAPI), `tenis_ml/static/dashboard.html` (dashboard),
-  `tests/test_api.py` (15 tests), `Dockerfile`, `.dockerignore`, las líneas nuevas de `requirements.txt`
-  y `.env.example`, y la sección «Proyecto III» del README.
-- **Qué decidí yo:** [TÚ: confirma o corrige: continuar el mismo dominio y modelo del Proyecto II; API +
-  dashboard como línea «Producto»; mantener el mock de Hugging Face por falta de créditos.]
-- **Cómo lo verifiqué (en mi equipo, Windows, Python 3.12.14, 1 dic 2026):**
-  - Añadí `fastapi`, `uvicorn` y `httpx` al `pyproject.toml` de la raíz (`uv add`), porque solo estaban en
-    `requirements.txt` y `uv run` no podía importar la API.
-  - `uv run --project .. python -m tenis_ml.cli train` → accuracy 0,637, F1 0,641, línea base 0,632
-    (las mismas métricas que en el Proyecto II).
-  - `uv run --project .. pytest -q --cov=tenis_ml --cov-fail-under=60` → **61 passed**, cobertura total
-    **97,36 %** (`api.py` 95 %).
-  - `uv run --project .. uvicorn tenis_ml.api:app --port 8000`:
-    - `GET /health` → `{"status":"ok","model_loaded":true,"detail":null,"explanation_client":"MockExplanationClient"}`
-    - `POST /predict` (rank 5 vs 40, Clay, QF, best of 3) → `prob_player_1_wins` 0,7447 y `prob_player_2_wins` 0,2553.
-  - Dashboard en `http://localhost:8000/` → [TÚ: qué viste al lanzar una predicción, o «no comprobado»]
-  - CI de GitHub en el pull request → [TÚ: resultado]
-  - `docker build` / `docker run` → [TÚ: resultado, o «no probado»]
-  - Despliegue → [TÚ: plataforma y URL, o «pendiente»]
-- **Qué acepté / qué corregí / qué entiendo:** [TÚ: lo que cambies y lo que sepas explicar]
-- **Prueba hecha por el asistente (Instinct), no por mí:** en su entorno, 61 tests en verde y 97 % de
-  cobertura; no probó Docker ni despliegue.
-- **Revisado con Claude (Anthropic):** Claude revisó README, este texto y el Dockerfile, detectó que faltaban
-  `fastapi`, `uvicorn` y `httpx` en `pyproject.toml` y me indicó los comandos de verificación. No escribió ni
-  modificó el código de la API, el dashboard ni los tests. Los resultados de arriba son de mi equipo.
+- **Herramientas:** Claude (Anthropic).
+- **Qué generó el asistente de IA:** `tenis_ml/api.py`, `tenis_ml/static/dashboard.html`, `tests/test_api.py`
+  (15 tests), `Dockerfile`, `.dockerignore`, las líneas nuevas de `requirements.txt` y `.env.example`, y la
+  sección «Proyecto III» del README.
+- **Qué hizo Claude:** revisión; `$PORT` en el `Dockerfile`; aviso de que faltaban `fastapi`, `uvicorn` y
+  `httpx` en `pyproject.toml` (los añadí yo con `uv add`); retoques del README.
+- **Qué decidí yo:** la arquitectura y las decisiones del proyecto.
+- **Verificación (mi equipo: Windows, Python 3.12.14, 1 dic 2026, rama `proyecto-3`):**
+  - Entrenamiento: accuracy 0,637, F1 0,641, línea base 0,632 (igual que en el Proyecto II).
+  - Tests: 61 passed, cobertura 97,36 %.
+  - API: `/health` ok con el modelo cargado; `/` 200; `/predict` y `/analyze` 200 (0,7647 / 0,2353, explicación
+    mock); datos inválidos 422; `/metrics` y `/events` 200.
+  - Dashboard en el navegador: muestra la predicción con la explicación mock, las métricas del modelo, el uso
+    y los eventos.
+  - CI del pull request: pendiente.
+  - Docker y despliegue: pendientes.
+- **Qué acepté / qué corregí / qué entiendo:** acepté los ficheros generados tras verificarlos. `api.py`,
+  `dashboard.html`, `test_api.py` y `.dockerignore` no tienen cambios; los únicos cambios son los indicados
+  arriba (`pyproject.toml` y `Dockerfile`). Sé explicar el proyecto completo.

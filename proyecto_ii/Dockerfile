@@ -15,5 +15,6 @@ RUN mkdir -p models && python -m tenis_ml.cli train
 
 ENV EXPLAIN_CLIENT=mock
 EXPOSE 8000
-HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
-CMD ["uvicorn", "tenis_ml.api:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/health' % os.getenv('PORT', '8000'))"
+# Render/Railway asignan el puerto en $PORT; en local se usa 8000.
+CMD ["sh", "-c", "uvicorn tenis_ml.api:app --host 0.0.0.0 --port ${PORT:-8000}"]
