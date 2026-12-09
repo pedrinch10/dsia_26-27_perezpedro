@@ -2,7 +2,7 @@
 
 ## Asistente de desarrollo
 
-- **Herramienta:** Claude (Anthropic), usado como asistente de programación y tutor,
+- **Herramienta:** Claude , usado como asistente de programación y tutor,
   con acceso a la carpeta del repositorio.
 - **Qué generó:** la estructura del paquete `tenis_ml` (`loader`, `validator`, `features`,
   `train`, `predict`, `hf_client`, `pipeline`, `cli`), los tests, el workflow de CI y los
@@ -46,3 +46,17 @@ uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client mock --
 # Hugging Face real (requiere HF_TOKEN en .env y créditos en la cuenta):
 uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client hf --output reports/predicciones.csv
 ```
+
+## Proyecto III: API y dashboard
+
+- *Herramienta:* Claude (Anthropic), un asistente de IA, usado como apoyo para la programación.
+- *Qué generó el asistente de IA:* el código del Proyecto III: tenis_ml/api.py, tenis_ml/static/dashboard.html,
+  tests/test_api.py (15 tests), Dockerfile, .dockerignore, las líneas nuevas de requirements.txt y
+  .env.example, y un borrador de la sección «Proyecto III» del README.
+- *Qué hice yo:* las ideas y las decisiones del proyecto. El asistente de IA se limitó a escribir el código
+  a partir de lo que yo planteé.
+- *Verificación (Python 3.12.14, 1 dic 2026, rama proyecto-3):*
+  - Entrenamiento: accuracy 0,637, F1 0,641, línea base 0,632 (igual que en el Proyecto II).
+  - Tests: 61 passed, cobertura 97,36 %.
+  - CI del pull request: pasa (workflow «test» en verde).
+  - Despliegue en Render con Docker (https://dsia-proyecto3.onrender.com/, plan gratuito): /health responde ok.

@@ -123,19 +123,99 @@ Configuración: copia `.env.example` a `.env` y rellena `HF_TOKEN`. `.env` está
 
 ## Tests
 
+Desde `proyecto_ii/` (no desde la raíz del repositorio):
+
 ```bash
-pytest -q --cov=tenis_ml --cov-report=term-missing --cov-fail-under=60
-pytest -q -m "not integration"   # solo unitarios
+uv run --project .. pytest -q --cov=tenis_ml --cov-report=term-missing --cov-fail-under=60
+uv run --project .. pytest -q -m "not integration"   # solo unitarios
 ```
 
-Resultado de la última ejecución local: 46 tests en verde y 98,7 % de cobertura.
+Resultado de la última ejecución local (1 dic 2026, Windows, Python 3.12.14): 61 tests en verde
+(46 del Proyecto II + 15 de la API) y 97,4 % de cobertura.
 Los tests de integración usan el CSV real. El CI (`.github/workflows/ci_proyecto_ii.yml`,
 en la raíz del repositorio) ejecuta todo con cobertura mínima del 60 %.
 
-## Qué se ampliará en el Proyecto III
+Evidencia de CI: ejecución en verde de «CI - Proyecto II» y «CI - Proyecto I» en el pull request #9 de `proyecto-3`: https://github.com/pedrinch10/dsia_26-27_perezpedro/pull/9/checks
 
-- API (p. ej. FastAPI) con endpoint de predicción y de explicación (`/analyze` o equivalente),
-  reutilizando `predict.py` y `hf_client.py` sin tocarlos.
-- Interfaz web o dashboard de monitorización que consuma esa API (obligatorio en el III).
-- Despliegue y monitorización (logs, métricas de uso y de deriva de datos).
-- Mejores modelos y más temporadas de datos.
+## Plan del Proyecto II para el III (estado)
+
+- Hecho en el Proyecto III: API FastAPI con predicción y explicación (`/predict`, `/analyze`) reutilizando
+  `predict.py` y `hf_client.py` sin tocarlos; dashboard web que consume la API; contenedor (`Dockerfile`);
+  monitorización básica (logs, contadores de uso y eventos en memoria).
+- No hecho: mejores modelos, más temporadas de datos y métricas de deriva de datos.
+
+## Proyecto III: API y dashboard web
+
+Se amplía este mismo repositorio con una API y un dashboard que consume esa API. `predict.py`
+y `hf_client.py` se reutilizan sin cambios.
+
+```text
+Ingesta → validación → features → modelo sklearn → API (FastAPI) → dashboard web → contenedor
+```
+
+### Cómo arrancarlo
+
+Desde `proyecto_ii/`, primero se entrena el modelo y después se arranca la API:
+
+```bash
+uv run --project .. python -m tenis_ml.cli train          # genera models/tenis_model.joblib
+uv run --project .. uvicorn tenis_ml.api:app --port 8000  # API + dashboard
+# Dashboard: http://localhost:8000/      Documentación de la API: http://localhost:8000/docs
+```
+
+Variables: `EXPLAIN_CLIENT=mock|hf` (por defecto `mock`; `hf` necesita `HF_TOKEN`),
+`MODEL_PATH` y `REPORT_PATH` (opcionales). Si falta `HF_TOKEN` con `hf`, la API arranca con el mock
+y lo deja en el log.
+
+### Endpoints
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/` | Dashboard web (llama a los endpoints de abajo desde el navegador) |
+| GET | `/health` | Estado del servicio y si el modelo está cargado (`ok` o `degraded`) |
+| GET | `/metrics` | Métricas de entrenamiento y contadores de uso (peticiones, errores, latencia media) |
+| GET | `/events` | Últimos eventos del servicio (log reciente en memoria) |
+| POST | `/predict` | Probabilidad de que gane el jugador 1 |
+| POST | `/analyze` | Probabilidad + explicación; si la explicación falla devuelve la predicción con un aviso |
+
+Ejemplo:
+
+```bash
+curl -X POST localhost:8000/analyze -H 'content-type: application/json' -d '{
+  "player_1":"A","player_2":"B","rank_1":5,"rank_2":40,"points_1":5000,"points_2":1200,
+  "surface":"Clay","round":"QF","best_of":3}'
+```
+
+Edad y altura son opcionales (el modelo las imputa con la mediana, igual que en el entrenamiento).
+Los datos inválidos (ranking 0, superficie desconocida, `best_of` distinto de 3 o 5) devuelven 422.
+Sin modelo entrenado, `/health` marca `degraded` y `/predict` y `/analyze` responden 503.
+
+### Dashboard
+
+Formulario de partido, resultado con probabilidad y explicación, estado del servicio, uso, métricas
+del modelo y eventos recientes. Se actualiza cada 10 s contra la API real, no son capturas.
+
+### Contenedor y despliegue
+
+```bash
+docker build -t tenis-ml .
+docker run -p 8000:8000 tenis-ml
+```
+
+La imagen entrena el modelo al construirse (así el `.joblib` coincide con la versión de scikit-learn)
+y arranca uvicorn en el puerto de la variable `PORT` (8000 si no existe), como piden plataformas como Render.
+
+Despliegue: https://dsia-proyecto3.onrender.com/ (Render, plan gratuito, Docker, `EXPLAIN_CLIENT=mock`). Se duerme por inactividad y la primera carga puede tardar unos 50 s. Comprobado el 1 dic 2026: `/health` responde ok con el modelo cargado y el dashboard carga.
+
+### Limitaciones (honestas)
+
+- El modelo sigue siendo el del Proyecto II: 63,7 % frente a 63,2 % del ranking. No mejora de forma
+  demostrable la línea base.
+- La explicación real de Hugging Face sigue sin obtenerse (402 sin créditos); la API usa el mock.
+- La monitorización es básica: contadores y eventos en memoria, que se pierden al reiniciar.
+
+### Uso de IA
+
+`tenis_ml/api.py`, `tenis_ml/static/dashboard.html`, `tests/test_api.py`, `Dockerfile`, `.dockerignore` y esta
+sección del README los generó un asistente de IA; Claude ayudó con el `Dockerfile` (`$PORT`), las dependencias
+que faltaban en `pyproject.toml`, los retoques de este README y la revisión. Detalle en [`AI_USAGE.md`](AI_USAGE.md).
