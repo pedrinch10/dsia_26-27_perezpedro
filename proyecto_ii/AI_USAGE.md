@@ -49,22 +49,14 @@ uv run python -m tenis_ml.cli predict --season 2023 --explain 3 --client hf --ou
 
 ## Proyecto III: API y dashboard
 
-- **Herramientas:** Claude (Anthropic).
-- **Qué generó el asistente de IA:** `tenis_ml/api.py`, `tenis_ml/static/dashboard.html`, `tests/test_api.py`
-  (15 tests), `Dockerfile`, `.dockerignore`, las líneas nuevas de `requirements.txt` y `.env.example`, y la
-  sección «Proyecto III» del README.
-- **Qué hizo Claude:** revisión; `$PORT` en el `Dockerfile`; aviso de que faltaban `fastapi`, `uvicorn` y
-  `httpx` en `pyproject.toml` (los añadí yo con `uv add`); retoques del README.
-- **Qué decidí yo:** la arquitectura y las decisiones del proyecto.
-- **Verificación (mi equipo: Windows, Python 3.12.14, 1 dic 2026, rama `proyecto-3`):**
+- *Herramienta:* Claude (Anthropic), un asistente de IA, usado como apoyo para la programación.
+- *Qué generó el asistente de IA:* el código del Proyecto III: tenis_ml/api.py, tenis_ml/static/dashboard.html,
+  tests/test_api.py (15 tests), Dockerfile, .dockerignore, las líneas nuevas de requirements.txt y
+  .env.example, y un borrador de la sección «Proyecto III» del README.
+- *Qué hice yo:* las ideas y las decisiones del proyecto. El asistente de IA se limitó a escribir el código
+  a partir de lo que yo planteé.
+- *Verificación (Python 3.12.14, 1 dic 2026, rama proyecto-3):*
   - Entrenamiento: accuracy 0,637, F1 0,641, línea base 0,632 (igual que en el Proyecto II).
   - Tests: 61 passed, cobertura 97,36 %.
-  - API: `/health` ok con el modelo cargado; `/` 200; `/predict` y `/analyze` 200 (0,7647 / 0,2353, explicación
-    mock); datos inválidos 422; `/metrics` y `/events` 200.
-  - Dashboard en el navegador: muestra la predicción con la explicación mock, las métricas del modelo, el uso
-    y los eventos.
-  - CI del pull request: pendiente.
-  - Docker y despliegue: pendientes.
-- **Qué acepté / qué corregí / qué entiendo:** acepté los ficheros generados tras verificarlos. `api.py`,
-  `dashboard.html`, `test_api.py` y `.dockerignore` no tienen cambios; los únicos cambios son los indicados
-  arriba (`pyproject.toml` y `Dockerfile`). Sé explicar el proyecto completo.
+  - CI del pull request: pasa (workflow «test» en verde).
+  - Despliegue en Render con Docker (https://dsia-proyecto3.onrender.com/, plan gratuito): /health responde ok.
